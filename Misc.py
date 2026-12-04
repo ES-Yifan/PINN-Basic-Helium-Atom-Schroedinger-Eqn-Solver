@@ -1,7 +1,7 @@
 import torch
 import torch.nn.functional as F
 
-from Configs import eps
+from configs import eps
 
 
 def non_zero_radii(x):

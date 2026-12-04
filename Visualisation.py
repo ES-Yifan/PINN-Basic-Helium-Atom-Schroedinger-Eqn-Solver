@@ -2,7 +2,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import torch
 
-from Configs import device, symmetry, exact_values, seed
+from configs import device, symmetry, exact_values, seed
 
 torch.manual_seed(seed)
 

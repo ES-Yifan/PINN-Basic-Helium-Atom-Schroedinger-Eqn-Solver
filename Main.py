@@ -1,8 +1,8 @@
 import torch
 
-from Configs import symmetry, exact_values, seed
-from PINN import train_pinn, hamiltonian_psi
-from Visualisation import sample_after_solution, plot_results
+from configs import symmetry, exact_values, seed
+from pinn import train_pinn, hamiltonian_psi
+from visualisation import sample_after_solution, plot_results
 
 torch.manual_seed(seed)
 

@@ -1,9 +1,9 @@
 import torch
 import torch.nn as nn
 
-from Configs import device, symmetry, sample_distribution, seed, init_values
-from Misc import non_zero_radii, softplus_alphas
-from PhysicalDefs import decay_ansatz_u, symmetry_ansatz_psi, rms_loss, H_psi
+from configs import device, symmetry, sample_distribution, seed, init_values, steps, batch_size
+from misc import non_zero_radii, softplus_alphas
+from physical_defs import decay_ansatz_u, symmetry_ansatz_psi, rms_loss, H_psi
 
 torch.manual_seed(seed)
 
@@ -60,7 +60,7 @@ def hamiltonian_psi(model, x):
 
     return psi, H_psi(psi, lap_psi, *non_zero_radii(x))
 
-def train_pinn(steps=3500, batch_size=512, lr=3e-3, loss_function = rms_loss):
+def train_pinn(steps=steps, batch_size=batch_size, lr=3e-3, loss_function = rms_loss):
     """Train with RMS-normalized Huber PDE residual to handle the nodal surface safely."""
     model = HeliumPINN().to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=lr)

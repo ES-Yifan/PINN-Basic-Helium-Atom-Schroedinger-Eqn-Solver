@@ -17,3 +17,9 @@ init_values = {"E": torch.tensor(-2.4), "raw_alpha1": torch.tensor(0.0), "raw_de
 # Distinct positive decay rates (alpha2 > alpha1 > 0) prevent psi == 0 collapse
 # Initial alpha1 ~ 0.9; Initial alpha2 ~ 1.6
 # E Starts below the He+ ionization threshold (-2.0 Ha) in the bound-state sector
+
+
+
+steps = 3500
+
+batch_size = 512
