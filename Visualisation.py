@@ -42,7 +42,7 @@ def plot_results(electrons, radial_pairs, energy_hist):
     )
     ax1.scatter([0], [0], [0], color="white", edgecolor="black", s=40, label="Nucleus")
     ax1.set(xlim=(-6, 6), ylim=(-6, 6), zlim=(-6, 6), xlabel="x (Bohr)", ylabel="y (Bohr)", zlabel="z (Bohr)")
-    ax1.set_title("3D He Electron Cloud (1s2s ³S)")
+    ax1.set_title("3D He Electron Cloud")
     fig.colorbar(sc, ax=ax1, shrink=0.6, label="Radius r (Bohr)")
 
     # 2. Joint radial density P(r1, r2) highlighting node r1 = r2

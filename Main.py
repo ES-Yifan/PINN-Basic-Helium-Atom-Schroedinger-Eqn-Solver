@@ -18,6 +18,6 @@ if __name__ == "__main__":
 
     a1, a2 = model.alphas
     print(f"\nPINN E = {model.E.item():.6f} Ha | MC <E> = {E_mc:.6f} Ha | Exact value = {exact_values[symmetry]}")
-    print(f"Learned decay scales: alpha1 = {a1.item():.3f} (inner 1s), alpha2 = {a2.item():.3f} (outer 2s)")
+    print(f"Learned decay scales: alpha1 = {a1.item():.3f}, alpha2 = {a2.item():.3f}")
 
     plot_results(electrons, radial_pairs, energy_hist)
