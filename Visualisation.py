@@ -2,9 +2,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import torch
 
-from configs import device, symmetry, exact_values, seed
-
-torch.manual_seed(seed)
+from configs import *
 
 
 def sample_after_solution(model, n_walkers=4000, burn_in=500, n_snaps=6, thin=25, step_size=0.9):

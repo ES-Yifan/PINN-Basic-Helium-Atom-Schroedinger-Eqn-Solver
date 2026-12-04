@@ -1,7 +1,7 @@
 import torch
 
-from configs import symmetry, exact_values, seed
-from pinn import train_pinn, hamiltonian_psi
+from configs import *
+from pinn import train_pinn, psi_and_Hpsi
 from visualisation import sample_after_solution, plot_results
 
 torch.manual_seed(seed)
@@ -12,7 +12,7 @@ if __name__ == "__main__":
         x_mc, electrons, radial_pairs = sample_after_solution(model)
 
     # Evaluate Monte Carlo expectation value <E> away from float32 near-zero nodes
-    psi_mc, H_psi_mc = hamiltonian_psi(model, x_mc[:2500])
+    psi_mc, H_psi_mc = psi_and_Hpsi(model, x_mc[:2500])
     mask = torch.abs(psi_mc) > 1e-6
     E_mc = (H_psi_mc[mask] / psi_mc[mask]).detach().mean().item()
 

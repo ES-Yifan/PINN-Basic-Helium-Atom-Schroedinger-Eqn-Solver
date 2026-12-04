@@ -1,15 +1,14 @@
 import torch
 import torch.nn as nn
 
-from configs import device, symmetry, sample_distribution, seed, init_values, steps, batch_size
-from misc import non_zero_radii, softplus_alphas
+from configs import *
+from algebra import non_zero_radii, softplus_alphas, laplacian
 from physical_defs import decay_ansatz_u, symmetry_ansatz_psi, rms_loss, H_psi
 
-torch.manual_seed(seed)
 
 class HeliumPINN(nn.Module):
 
-    def __init__(self, hidden_dim=64):
+    def __init__(self, hidden_dim=hidden_dim):
         super().__init__()
         # Bounded Tanh MLP learns nuclear cusps, screening, and singlet/triplet correlation
         self.net = nn.Sequential(
@@ -20,9 +19,9 @@ class HeliumPINN(nn.Module):
             nn.Linear(hidden_dim, 1),
         )
 
-        self.raw_alpha1 = nn.Parameter(init_values["raw_alpha1"])  
-        self.raw_delta_alpha = nn.Parameter(init_values["raw_delta_alpha"])
-        self.E = nn.Parameter(init_values["E"])
+        self.raw_alpha1 = nn.Parameter(torch.tensor(init_values["raw_alpha1"]))  
+        self.raw_delta_alpha = nn.Parameter(torch.tensor(init_values["raw_delta_alpha"]))
+        self.E = nn.Parameter(torch.tensor(init_values["E"]))
 
     def forward(self, x):
         self.alphas = softplus_alphas(self.raw_alpha1, self.raw_delta_alpha)
@@ -36,31 +35,25 @@ class HeliumPINN(nn.Module):
 
 def sample_collocation(n, device):
     """Sample 6D collocation points"""
-    gamma_dist = sample_distribution
     coords = []
     for _ in range(2):
-        r = gamma_dist.sample((n, 1)).to(device)
+        r = sample_distribution.sample((n, 1)).to(device)
         direction = torch.randn(n, 3, device=device)
-        direction = direction / (torch.linalg.norm(direction, dim=-1, keepdim=True) + 1e-12)
+        direction = direction / (torch.linalg.norm(direction, dim=-1, keepdim=True) + eps)
         coords.append(r * direction)
     return torch.cat(coords, dim=-1)
 
 
-def hamiltonian_psi(model, x):
+def psi_and_Hpsi(model, x):
     """Compute psi and H*psi"""
     x = x.detach().requires_grad_(True)
     psi = model(x)
 
-    grad_psi = torch.autograd.grad(psi.sum(), x, create_graph=True)[0]
-    lap_psi = torch.zeros_like(psi)
-    for k in range(6):
-        lap_psi = lap_psi + torch.autograd.grad(
-            grad_psi[:, k].sum(), x, create_graph=True
-        )[0][:, k]
+    lap_psi = laplacian(psi,x)
 
     return psi, H_psi(psi, lap_psi, *non_zero_radii(x))
 
-def train_pinn(steps=steps, batch_size=batch_size, lr=3e-3, loss_function = rms_loss):
+def train_pinn(steps=steps, batch_size=batch_size, lr=lr, loss_function = rms_loss):
     """Train with RMS-normalized Huber PDE residual to handle the nodal surface safely."""
     model = HeliumPINN().to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=lr)
@@ -72,7 +65,7 @@ def train_pinn(steps=steps, batch_size=batch_size, lr=3e-3, loss_function = rms_
 
         x = sample_collocation(batch_size, device)
 
-        loss = loss_function(*hamiltonian_psi(model, x), model.E)
+        loss = loss_function(*psi_and_Hpsi(model, x), model.E)
 
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)

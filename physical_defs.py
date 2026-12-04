@@ -1,7 +1,7 @@
 import torch
 import torch.nn.functional as F
 
-from configs import eps
+from configs import *
 
 
 def decay_ansatz_u(alphas, NN):
