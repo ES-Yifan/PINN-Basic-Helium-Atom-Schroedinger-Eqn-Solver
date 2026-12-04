@@ -2,23 +2,22 @@ import matplotlib.pyplot as plt
 import numpy as np
 import torch
 
-from configs import *
 
 
-def sample_after_solution(model, n_walkers=4000, burn_in=500, n_snaps=6, thin=25, step_size=0.9):
+def sample_after_solution(model, cfg):
     """Vectorized Metropolis-Hastings sampler drawing from |psi(r1, r2)|^2."""
-    x = 2.0 * torch.randn(n_walkers, 6, device=device)
+    x = 2.0 * torch.randn(cfg.n_walkers, 6, device=cfg.device)
     log_p = 2.0 * torch.log(torch.abs(model(x)) + 1e-12)
     clouds, radial_pairs = [], []
 
-    for step in range(burn_in + n_snaps * thin):
-        x_prop = x + step_size * torch.randn_like(x)
+    for step in range(cfg.burn_in + cfg.n_snaps * cfg.thin):
+        x_prop = x + cfg.step_size * torch.randn_like(x)
         log_p_prop = 2.0 * torch.log(torch.abs(model(x_prop)) + 1e-12)
         accept = torch.log(torch.rand_like(log_p)) < (log_p_prop - log_p)
         x = torch.where(accept.unsqueeze(-1), x_prop, x)
         log_p = torch.where(accept, log_p_prop, log_p)
 
-        if step >= burn_in and (step - burn_in) % thin == 0:
+        if step >= cfg.burn_in and (step - cfg.burn_in) % cfg.thin == 0:
             x_np = x.cpu().numpy()
             clouds.append(np.concatenate([x_np[:, :3], x_np[:, 3:]], axis=0))
             r1_s = np.linalg.norm(x_np[:, :3], axis=-1)
@@ -28,7 +27,7 @@ def sample_after_solution(model, n_walkers=4000, burn_in=500, n_snaps=6, thin=25
     return x, np.concatenate(clouds, axis=0), np.concatenate(radial_pairs, axis=0)
 
 
-def plot_results(electrons, radial_pairs, energy_hist):
+def plot_results(electrons, radial_pairs, energy_hist, reference):
     """Visualize 3D 1s2s cloud, (r1, r2) nodal line, and triplet energy convergence."""
     fig = plt.figure(figsize=(15.5, 4.8))
 
@@ -56,7 +55,7 @@ def plot_results(electrons, radial_pairs, energy_hist):
     # 3. Ground-state energy convergence
     ax3 = fig.add_subplot(133)
     ax3.plot(energy_hist, lw=1.8, label="PINN Energy E")
-    ax3.axhline(exact_values[symmetry], color="crimson", ls="--", lw=1.5, label=f"Exact value = {exact_values[symmetry]}")
+    ax3.axhline(reference, color="crimson", ls="--", lw=1.5, label=f"Exact energy {reference}")
     ax3.axhline(-2.0, color="gray", ls=":", lw=1.2, label="He+ Threshold (-2.0 Ha)")
     ax3.set(xlabel="Training Step", ylabel="Energy (Hartree)", title="Eigenvalue Convergence")
     ax3.legend()

@@ -1,10 +1,10 @@
 import torch
 import torch.nn.functional as F
 
-from configs import *
+from reference_values import *
 
 
-def non_zero_radii(x):
+def non_zero_radii(x, eps=EPS):
     """Avoid zero-division by r"""
     r1 = torch.sqrt((x[:, :3] ** 2).sum(dim=-1) + eps)
     r2 = torch.sqrt((x[:, 3:] ** 2).sum(dim=-1) + eps)

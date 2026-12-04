@@ -1,7 +1,7 @@
 import torch
 import torch.nn.functional as F
 
-from configs import *
+from reference_values import *
 
 
 def decay_ansatz_u(alphas, NN):
@@ -28,10 +28,10 @@ def H_psi(psi, lap_psi, r1, r2, r12):
     return Hpsi
 
 
-def rms_loss(psi, H_psi, E):
+def rms_loss(psi, Hpsi, E, eps=EPS):
     """Normalize by batch RMS(psi) for scale invariance and zero-division safety at nodes"""
     rms = torch.sqrt(torch.mean(psi**2) + eps)
-    residual = (H_psi - E * psi) / rms
+    residual = (Hpsi - E * psi) / rms
     loss = F.smooth_l1_loss(residual, torch.zeros_like(residual), beta=5.0)
 
     return loss
